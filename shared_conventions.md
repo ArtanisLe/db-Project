@@ -1,4 +1,4 @@
-# Shared conventions (IDs + Sarah's data)
+# Shared conventions
 
 Basically this is what we agreed on so both our generators produce data that actually lines up across the 4 databases. The real values live in `shared/config.py` and `shared/sarah_fixture.py`, so just import those, please don't copy numbers into your own scripts. If you need to change something, message the other person first and we'll add it to the revision log.
 
