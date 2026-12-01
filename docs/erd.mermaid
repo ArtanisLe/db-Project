@@ -1,0 +1,172 @@
+erDiagram
+    CUSTOMER ||--o{ ADDRESS : "has"
+    TAX_RATE ||--o{ ADDRESS : "applies to"
+    CUSTOMER ||--o{ PAYMENT_METHOD : "saves"
+    CUSTOMER ||--o{ CART : "owns"
+    CUSTOMER ||--o{ CUSTOMER_ORDER : "places"
+    CATEGORY ||--o{ PRODUCT : "groups"
+    PRODUCT ||--|{ PRODUCT_VARIANT : "is sold as"
+    CART ||--o{ CART_ITEM : "holds"
+    PRODUCT_VARIANT ||--o{ CART_ITEM : "selected in"
+    CART |o--o| CUSTOMER_ORDER : "converts to"
+    ADDRESS ||--o{ CUSTOMER_ORDER : "ships to"
+    SHIPPING_OPTION ||--o{ CUSTOMER_ORDER : "chosen for"
+    CUSTOMER_ORDER ||--|{ ORDER_ITEM : "contains"
+    PRODUCT_VARIANT ||--o{ ORDER_ITEM : "purchased as"
+    CUSTOMER_ORDER ||--o{ SHIPMENT : "shipped by"
+    CUSTOMER_ORDER ||--o{ PAYMENT : "paid by"
+    PAYMENT_METHOD ||--o{ PAYMENT : "charged in"
+    CUSTOMER_ORDER ||--o{ RETURN_REQUEST : "returned through"
+    SHIPPING_OPTION |o--o{ RETURN_REQUEST : "return method"
+    RETURN_REQUEST ||--|{ RETURN_ITEM : "includes"
+    ORDER_ITEM ||--o{ RETURN_ITEM : "returned as"
+    PRODUCT_VARIANT |o--o{ RETURN_ITEM : "exchanged for"
+    CUSTOMER_ORDER |o--o{ RETURN_ITEM : "replacement order"
+    RETURN_REQUEST ||--o{ RETURN_STATUS_HISTORY : "records"
+
+    CUSTOMER {
+        BIGINT user_id PK
+        VARCHAR email UK "255"
+        CHAR password_hash "60"
+        VARCHAR full_name "100"
+        DATETIME created_at
+    }
+    TAX_RATE {
+        VARCHAR region_code PK "10"
+        DECIMAL tax_rate "5,4"
+    }
+    ADDRESS {
+        BIGINT address_id PK
+        BIGINT user_id FK
+        VARCHAR line1 "255"
+        VARCHAR city "100"
+        VARCHAR region_code FK "10"
+        VARCHAR postal_code "20"
+        CHAR country "2"
+    }
+    PAYMENT_METHOD {
+        BIGINT payment_method_id PK
+        BIGINT user_id FK
+        ENUM method_type "credit_card, bank_account"
+        VARCHAR provider "50"
+        VARCHAR provider_token UK "255, token only"
+        CHAR last4 "4, display only"
+        DATETIME created_at
+    }
+    CATEGORY {
+        INT category_id PK
+        VARCHAR name UK "100, e.g. headphones"
+        DECIMAL restocking_fee_pct "5,2"
+        SMALLINT return_window_days
+    }
+    PRODUCT {
+        BIGINT product_id PK
+        INT category_id FK
+        VARCHAR name "255"
+        TINYINT is_active
+    }
+    PRODUCT_VARIANT {
+        BIGINT variant_id PK
+        BIGINT product_id FK
+        VARCHAR sku UK "64"
+        DECIMAL unit_price "10,2"
+        INT stock_qty "CHECK >= 0"
+        DATETIME updated_at
+    }
+    CART {
+        BIGINT cart_id PK
+        BIGINT user_id FK
+        ENUM status "active, converted, abandoned"
+        INT revision "incremented on every edit"
+        ENUM created_device "laptop, tablet, phone, desktop"
+        ENUM last_device "laptop, tablet, phone, desktop"
+        DATETIME created_at
+        DATETIME updated_at
+        DATETIME converted_at "nullable"
+    }
+    CART_ITEM {
+        BIGINT cart_id PK, FK
+        BIGINT variant_id PK, FK
+        INT quantity
+        DATETIME added_at
+    }
+    SHIPPING_OPTION {
+        INT shipping_option_id PK
+        VARCHAR name "50, standard to overnight"
+        DECIMAL fee "8,2"
+        TINYINT min_days
+        TINYINT max_days
+    }
+    CUSTOMER_ORDER {
+        BIGINT order_id PK
+        BIGINT user_id FK
+        BIGINT cart_id FK, UK "nullable"
+        BIGINT shipping_address_id FK
+        INT shipping_option_id FK
+        ENUM status "pending_payment, confirmed, shipped, delivered, cancelled"
+        DECIMAL subtotal "10,2"
+        DECIMAL tax_amount "10,2"
+        DECIMAL shipping_fee "10,2"
+        DECIMAL total_amount "10,2"
+        DATETIME placed_at
+        DATETIME confirmed_at "nullable"
+        DATE expected_ship_date
+        DATE expected_delivery_date
+        DATETIME inventory_released_at "nullable, release once"
+    }
+    ORDER_ITEM {
+        BIGINT order_item_id PK
+        BIGINT order_id FK
+        BIGINT variant_id FK
+        VARCHAR item_description "200, snapshot"
+        DECIMAL unit_price "10,2, snapshot"
+        INT quantity
+    }
+    SHIPMENT {
+        BIGINT shipment_id PK
+        BIGINT order_id FK
+        VARCHAR carrier "50"
+        VARCHAR tracking_number "100"
+        ENUM status "label_created, in_transit, delivered"
+        DATETIME shipped_at
+        DATETIME delivered_at "nullable"
+    }
+    PAYMENT {
+        BIGINT payment_id PK
+        BIGINT order_id FK
+        BIGINT payment_method_id FK
+        CHAR idempotency_key UK "36"
+        VARCHAR provider_reference UK "100, nullable"
+        DECIMAL amount "10,2"
+        ENUM status "pending, approved, declined, unknown"
+        DATETIME attempted_at
+        DATETIME resolved_at "nullable"
+    }
+    RETURN_REQUEST {
+        BIGINT return_id PK
+        BIGINT order_id FK
+        INT return_shipping_option_id FK "nullable"
+        VARCHAR label_url "500"
+        ENUM status "initiated, in_transit, received, completed, rejected"
+        DATETIME created_at
+        DATETIME updated_at
+    }
+    RETURN_ITEM {
+        BIGINT return_item_id PK
+        BIGINT return_id FK
+        BIGINT order_item_id FK
+        INT quantity
+        VARCHAR reason "255"
+        ENUM resolution "refund, exchange"
+        ENUM resolution_status "pending, approved, refunded, exchanged, rejected"
+        DECIMAL refund_amount "10,2, nullable"
+        DECIMAL restocking_fee "10,2"
+        BIGINT exchange_variant_id FK "nullable"
+        BIGINT exchange_order_id FK "nullable"
+    }
+    RETURN_STATUS_HISTORY {
+        BIGINT history_id PK
+        BIGINT return_id FK
+        VARCHAR status "30"
+        DATETIME changed_at
+    }
