@@ -121,7 +121,7 @@ Once the queries work, check Sarah's numbers against this first. If those are ri
 
 ## 7. Quick check against the assignment
 
-| they want | we have |
+| Assignment want | we have |
 |---|---|
 | 5+ orders in the past 12 months | 6 purchases, 320 days ago to 2 days ago |
 | at least one with headphones | orders 2 and 5 |
