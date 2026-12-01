@@ -1,8 +1,12 @@
 """Sarah's fixed history: orders, returns, carts, views, and searches. The generators load it before creating random data. Run it directly to print the results Sarah should get on each query."""
 
 from decimal import Decimal, ROUND_HALF_UP
-from config import (SARAH_USER_ID, SHIPPING_OPTIONS, TAX_RATES, CATEGORIES,
-                    category_of, product_of_variant, local_dt, event_id)
+try:
+    from .config import (SARAH_USER_ID, SHIPPING_OPTIONS, TAX_RATES, CATEGORIES,
+                         category_of, product_of_variant, local_dt, event_id)
+except ImportError:
+    from config import (SARAH_USER_ID, SHIPPING_OPTIONS, TAX_RATES, CATEGORIES,
+                        category_of, product_of_variant, local_dt, event_id)
 
 D = Decimal
 def money(x): return D(x).quantize(D("0.01"), rounding=ROUND_HALF_UP)
