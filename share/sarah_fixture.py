@@ -1,4 +1,5 @@
-"""Sarah's fixed history. Run `python sarah_fixture.py` to print expected results."""
+"""Sarah's fixed history: orders, returns, carts, views, and searches. The generators load it before creating random data. Run it directly to print the results Sarah should get on each query."""
+
 from decimal import Decimal, ROUND_HALF_UP
 from config import (SARAH_USER_ID, SHIPPING_OPTIONS, TAX_RATES, CATEGORIES,
                     category_of, product_of_variant, local_dt, event_id)
