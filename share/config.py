@@ -1,4 +1,6 @@
-"""Shared IDs, time rules and reference data for all generators."""
+"""Shared rules and constants for both generators: the random seed, the dataset date (AS_OF), ID numbering, and fixed reference data such as categories, shipping options, and tax rates."""
+"""Keeps IDs and timestamps consistent across all four databases."""
+
 import os
 from datetime import datetime, date, timedelta
 from zoneinfo import ZoneInfo
